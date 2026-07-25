@@ -140,7 +140,7 @@ node scripts/updateAdminRole.js --email=admin@example.com
 ## 1️⃣ Navigate to Frontend
 
 ```bash
-cd diabol
+cd Frontend
 ```
 
 ---
