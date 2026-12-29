@@ -9,8 +9,8 @@ export default function UserTable({ users }) {
         </tr>
       </thead>
       <tbody>
-        {users.map((u, i) => (
-          <tr key={i}>
+        {users.map((u) => (
+          <tr key={u._id}>
             <td>{u.fullname}</td>
             <td>{u.email}</td>
             <td>{u.phone}</td>

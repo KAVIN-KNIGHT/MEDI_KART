@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import '../styles/contactusy.css';
+import React, { useState } from 'react';
+import '../styles/contact.css';
+import { apiFetch } from '../config/api';
 
 const ContactUs = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
 
   const openForm = () => {
     setIsModalOpen(true);
@@ -16,30 +17,22 @@ const ContactUs = () => {
     document.body.style.overflow = 'auto';
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
-    alert('Thank you! Your message has been sent successfully.');
-    closeForm();
+    setSending(true);
+    setError('');
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    try {
+      const response = await apiFetch('/contact', { method: 'POST', body: JSON.stringify(fields) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Could not send message');
+      closeForm();
+    } catch (err) { setError(err.message); }
+    finally { setSending(false); }
   };
-
-  useEffect(() => {
-    const handleResize = () => {
-      const contactImageSection = document.querySelector('.contact-image-section');
-      if (window.innerWidth <= 768) {
-        contactImageSection.style.display = 'none';
-      } else {
-        contactImageSection.style.display = 'block';
-      }
-    };
-
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   return (
     <>
-      <Header />
       <section className="contact-wrapper">
         <div className="contact-container animate__animated animate__fadeIn">
           <div className="contact-button-section">
@@ -66,16 +59,16 @@ const ContactUs = () => {
             <p>Fill out the form, and we'll respond shortly.</p>
             <form onSubmit={handleFormSubmit}>
               <label htmlFor="name">Full Name:</label>
-              <input type="text" id="name" placeholder="Enter your name" required />
+              <input type="text" id="name" name="name" placeholder="Enter your name" required />
 
               <label htmlFor="email">Email:</label>
-              <input type="email" id="email" placeholder="Enter your email" required />
+              <input type="email" id="email" name="email" placeholder="Enter your email" required />
 
               <label htmlFor="phone">Phone Number:</label>
-              <input type="tel" id="phone" placeholder="Enter your phone number" />
+              <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" />
 
               <label htmlFor="subject">Subject:</label>
-              <select id="subject" required>
+              <select id="subject" name="subject" required>
                 <option value="">Select a subject</option>
                 <option value="general">General Inquiry</option>
                 <option value="order">Order Issue</option>
@@ -85,9 +78,10 @@ const ContactUs = () => {
               </select>
 
               <label htmlFor="message">Message:</label>
-              <textarea id="message" placeholder="Write your message" required></textarea>
+              <textarea id="message" name="message" placeholder="Write your message" required></textarea>
 
-              <button type="submit" className="animate__animated animate__pulse animate__infinite">
+              {error && <p role="alert">{error}</p>}
+              <button type="submit" disabled={sending} className="animate__animated animate__pulse animate__infinite">
                 Send Message
               </button>
             </form>

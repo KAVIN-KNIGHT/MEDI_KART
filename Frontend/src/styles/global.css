@@ -162,7 +162,7 @@
     text-align: center;
     padding: 120px 5% 80px;
     background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), 
-                url('/assets/images/bg2.jpg') center/cover no-repeat;
+                url('../assets/images/bg2.jpg') center/cover no-repeat;
     color: var(--text-color);
     margin-top: 80px;
     position: relative;

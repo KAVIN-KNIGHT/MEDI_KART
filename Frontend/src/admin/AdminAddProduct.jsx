@@ -1,3 +1,4 @@
+import { apiFetch } from '../config/api';
 import { useState } from 'react';
 
 
@@ -28,16 +29,16 @@ export default function AdminAddProduct() {
     const formattedProduct = {
       ...product,
       price: parseFloat(product.price),
-      originalPrice: parseFloat(product.originalPrice),
-      rating: parseFloat(product.rating),
-      reviews: parseInt(product.reviews),
-      stock: parseInt(product.stock),
-      ingredients: product.ingredients.split(',').map(item => item.trim()),
-      tags: product.tags.split(',').map(item => item.trim())
+      originalPrice: product.originalPrice ? parseFloat(product.originalPrice) : undefined,
+      rating: product.rating ? parseFloat(product.rating) : undefined,
+      reviews: product.reviews ? parseInt(product.reviews, 10) : undefined,
+      stock: parseInt(product.stock, 10),
+      ingredients: product.ingredients.split(',').map(item => item.trim()).filter(Boolean),
+      tags: product.tags.split(',').map(item => item.trim()).filter(Boolean)
     };
 
     try {
-      const res = await fetch('http://localhost:3001/api/admin/products', {
+      const res = await apiFetch('/admin/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formattedProduct)
@@ -76,14 +77,14 @@ export default function AdminAddProduct() {
 
       <input type="text" name="name" placeholder="Product Name" value={product.name} onChange={handleChange} required />
       <input type="text" name="category" placeholder="Category" value={product.category} onChange={handleChange} />
-      <input type="text" name="price" placeholder="Price" value={product.price} onChange={handleChange} />
-      <input type="text" name="originalPrice" placeholder="Original Price" value={product.originalPrice} onChange={handleChange} />
+      <input type="number" min="0" step="0.01" name="price" placeholder="Price" value={product.price} onChange={handleChange} required />
+      <input type="number" min="0" step="0.01" name="originalPrice" placeholder="Original Price" value={product.originalPrice} onChange={handleChange} />
       <input type="text" name="badge" placeholder="Badge (e.g. -15%)" value={product.badge} onChange={handleChange} />
-      <input type="text" name="rating" placeholder="Rating (e.g. 4.5)" value={product.rating} onChange={handleChange} />
-      <input type="text" name="reviews" placeholder="Reviews count" value={product.reviews} onChange={handleChange} />
+      <input type="number" min="0" max="5" step="0.1" name="rating" placeholder="Rating (e.g. 4.5)" value={product.rating} onChange={handleChange} />
+      <input type="number" min="0" step="1" name="reviews" placeholder="Reviews count" value={product.reviews} onChange={handleChange} />
       <input type="text" name="image" placeholder="Image URL" value={product.image} onChange={handleChange} />
       <textarea name="description" placeholder="Description" value={product.description} onChange={handleChange}></textarea>
-      <input type="text" name="stock" placeholder="Stock" value={product.stock} onChange={handleChange} />
+      <input type="number" min="0" step="1" name="stock" placeholder="Stock" value={product.stock} onChange={handleChange} required />
       <input type="text" name="dosage" placeholder="Dosage info" value={product.dosage} onChange={handleChange} />
       <input type="text" name="ingredients" placeholder="Ingredients (comma-separated)" value={product.ingredients} onChange={handleChange} />
       <input type="text" name="tags" placeholder="Tags (comma-separated)" value={product.tags} onChange={handleChange} />

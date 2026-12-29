@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import Header from '../components/Header'; // Import the Header component
-import Footer from '../components/Footer'; // Import the Footer component
 import '../styles/faq.css'; // Ensure this path is correct
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../config/contact';
 
 const FAQ = () => {
   const [activeFAQ, setActiveFAQ] = useState(null);
@@ -12,7 +11,6 @@ const FAQ = () => {
 
   return (
     <>
-      <Header /> {/* Use the imported Header component */}
 
       <section className="faq-banner">
         <h1>Frequently Asked Questions</h1>
@@ -44,7 +42,7 @@ const faqData = [
   },
   {
     question: 'How do I place an order?',
-    answer: 'To place an order, browse products, add them to your cart, and proceed to checkout. You can pay using credit/debit cards, UPI, or net banking.',
+    answer: 'To place an order, browse products, add them to your cart, and proceed to checkout. Payment is collected on delivery.',
   },
   {
     question: 'What are the delivery charges?',
@@ -56,7 +54,7 @@ const faqData = [
   },
   {
     question: 'How can I contact customer support?',
-    answer: 'You can contact us via email at support@medikart.com or call our helpline at 1800-123-456.',
+    answer: `You can contact us via email at ${CONTACT_EMAIL} or call ${CONTACT_PHONE}.`,
   },
 ];
 

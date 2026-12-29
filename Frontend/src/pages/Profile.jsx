@@ -1,31 +1,33 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Avatar } from '@mui/material';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import '../styles/profile.css';
+import { apiFetch, safeReadStorage } from '../config/api';
 
 export default function Profile() {
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
 
   useEffect(() => {
-  const storedUser = localStorage.getItem('medikartUser');
+  const storedUser = safeReadStorage('medikartUser');
   if (storedUser) {
-    const parsedUser = JSON.parse(storedUser);
+    const parsedUser = storedUser;
     setUser(parsedUser);
 
-    fetch(`http://localhost:3001/api/orders/user/${parsedUser._id}`)
+    apiFetch(`/orders/user/${parsedUser._id}`)
       .then((res) => {
         if (!res.ok) throw new Error('Failed to fetch orders');
         return res.json();
       })
       .then((data) => setOrders(data))
       .catch((err) => {
-        console.error('Fetch error:', err);
-      });
+        setError(err.message);
+      }).finally(() => setLoading(false));
+  } else {
+    setLoading(false);
   }
 }, []);
 
@@ -34,7 +36,7 @@ export default function Profile() {
       <div className="profile-container">
         <div className="profile-login-prompt">
           <h2>Please login to view your profile</h2>
-          <Link to="/login" className="login-link">Login</Link>
+          <Link to="/" className="login-link">Login</Link>
         </div>
       </div>
     );
@@ -78,10 +80,9 @@ export default function Profile() {
             </div>
             <div className="info-item">
               <span className="info-label">Member Since:</span>
-              <span className="info-value">{new Date(user.createdAt || Date.now()).toLocaleDateString()}</span>
+              <span className="info-value">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Not available'}</span>
             </div>
           </div>
-          <Link to="/profile/edit" className="edit-btn">Edit Profile</Link>
         </div>
 
         <div className="profile-orders">
@@ -99,8 +100,8 @@ export default function Profile() {
                     <span className={`order-status ${order.status.toLowerCase()}`}>{order.status}</span>
                   </div>
                   <div className="order-details">
-                    <span className="order-date">Date: {new Date(order.createdAt).toLocaleDateString()}</span>
-                    <span className="order-total">Total: ₹{order.total.toFixed(2)}</span>
+                    <span className="order-date">Date: {new Date(order.orderDate).toLocaleDateString()}</span>
+                    <span className="order-total">Total: ₹{Number(order.total).toFixed(2)}</span>
                   </div>
                   <Link to={`/orders/${order._id}`} className="order-link">View Details</Link>
                 </div>

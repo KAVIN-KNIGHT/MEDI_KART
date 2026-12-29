@@ -1,19 +1,21 @@
-// scripts/updateAdminRole.js
 import mongoose from 'mongoose';
+import dotenv from 'dotenv';
 import User from '../models/User.js';
 
-mongoose.connect('mongodb://localhost:27017/myDB');
-
-async function makeAdmin() {
-  const user = await User.findOne({ email: 'admin@medikart.com' });
-  if (user) {
-    user.role = 'admin';
-    await user.save();
-    console.log('✅ Admin role updated!');
-  } else {
-    console.log('❌ Admin user not found');
-  }
-  mongoose.disconnect();
+dotenv.config();
+const email = process.argv.find(arg => arg.startsWith('--email='))?.slice(8).trim().toLowerCase();
+if (!process.env.MONGO_URI || !email) {
+  console.error('Usage: node scripts/updateAdminRole.js --email=user@example.com (MONGO_URI required)');
+  process.exit(1);
 }
-
-makeAdmin();
+try {
+  await mongoose.connect(process.env.MONGO_URI);
+  const user = await User.findOneAndUpdate({ email }, { $set: { role: 'admin' } }, { new: true });
+  if (!user) throw new Error('User not found');
+  console.log(`Admin role granted to ${user.email}`);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  await mongoose.disconnect();
+}

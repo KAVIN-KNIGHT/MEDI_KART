@@ -6,6 +6,8 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import InstagramIcon from '@mui/icons-material/Instagram';
+import '../styles/footer.css';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../config/contact';
 
 const Footer = () => {
   const location = useLocation();
@@ -108,11 +110,11 @@ const Footer = () => {
             <div className="contact-info">
               <div className="contact-item">
                 <EmailIcon style={{ color: '#555', marginRight: '10px' }} />
-                <a href="mailto:rkavin975rk@gmail.com">rkavin975rk@gmail.com</a>
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </div>
               <div className="contact-item">
                 <PhoneIcon style={{ color: '#555', marginRight: '10px' }} />
-                <a href="tel:+916374337696">6374337696</a>
+                <a href={`tel:+91${CONTACT_PHONE}`}>{CONTACT_PHONE}</a>
               </div>
               <div className="contact-item">
                 <LocationOnIcon style={{ color: '#555', marginRight: '10px' }} />

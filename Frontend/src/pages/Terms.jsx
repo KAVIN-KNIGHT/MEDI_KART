@@ -1,12 +1,11 @@
 import React from 'react';
-import Header from '../components/Header'; 
-import Footer from '../components/Footer'; 
 import '../styles/terms.css';
+import { CONTACT_EMAIL } from '../config/contact';
+import { Link } from 'react-router-dom';
 
 const Terms = () => {
   return (
     <>
-      <Header /> 
 
       <section className="terms-banner">
         <h1>Terms & Conditions</h1>
@@ -34,7 +33,7 @@ const Terms = () => {
           <ul>
             <li>All orders are subject to availability and confirmation.</li>
             <li>Prices are subject to change without prior notice.</li>
-            <li>We accept multiple payment methods, including credit/debit cards and UPI.</li>
+            <li>We currently accept cash on delivery.</li>
           </ul>
 
           <h3>4. Shipping & Delivery</h3>
@@ -52,12 +51,12 @@ const Terms = () => {
           <h3>6. Privacy Policy</h3>
           <p>
             Your personal data is collected and used in accordance with our{' '}
-            <a href="/privacy-policy">Privacy Policy</a>.
+            <Link to="/privacy">Privacy Policy</Link>.
           </p>
 
           <h3>7. Governing Law</h3>
           <p>
-            These Terms are governed by and construed in accordance with the laws of [Your Country/State].
+            These Terms are governed by applicable law.
           </p>
 
           <h3>8. Changes to Terms</h3>
@@ -68,7 +67,7 @@ const Terms = () => {
           <h3>9. Contact Us</h3>
           <p>
             If you have any questions, please contact us at{' '}
-            <a href="mailto:support@medikart.com">support@medikart.com</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
         </div>
       </section>

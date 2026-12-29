@@ -48,15 +48,18 @@ html {
 /* Search container */
 .search-container {
   position: relative;
-  max-width: 800px;
+  width: 100%;
+  max-width: 600px;
   margin: 0 auto 30px;
 }
 
+.products-page .hero .search-container .search-box,
 .search-box {
   width: 100%;
-  padding: 15px 50px 15px 50px;
+  max-width: 100%;
+  padding: 15px 48px 15px 48px;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: 30px;
   font-size: 1rem;
   transition: var(--transition);
 }
@@ -73,6 +76,8 @@ html {
   top: 50%;
   transform: translateY(-50%);
   color: #999;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .clear-search {
@@ -84,6 +89,7 @@ html {
   border: none;
   color: #999;
   cursor: pointer;
+  z-index: 2;
   transition: color 0.2s;
 }
 
@@ -585,7 +591,7 @@ html {
   flex: 1;
   padding: 10px;
   background: var(--primary-color);
-  color: #000;
+  color: white;
   border: 1px solid #ddd;
   border-radius: 4px;
   cursor: pointer;
@@ -715,7 +721,7 @@ html {
 .reset-search {
   padding: 10px 20px;
   background: var(--primary-color);
-  color: #000;
+  color: white;
   border: 1px solid #ddd;
   border-radius: 4px;
   cursor: pointer;
@@ -784,7 +790,9 @@ html {
     grid-template-columns: 1fr;
   }
   
+  .products-page .hero .search-container .search-box,
   .search-box {
+    width: 100%;
     padding: 12px 45px 12px 45px;
   }
   
@@ -797,36 +805,6 @@ html {
   }
 }
 /* Add these styles to your existing products.css */
-
-/* Button characters */
-.btn-char {
-  color: black;
-  font-size: 0.8em;
-  margin-right: 4px;
-  opacity: 0.7;
-  display: inline-block;
-  vertical-align: middle;
-}
-
-/* For the wishlist button specifically */
-.wishlist-btn .btn-char {
-  opacity: 0.5;
-}
-
-.wishlist-btn.in-wishlist .btn-char {
-  opacity: 0.8;
-  color: #e74c3c;
-}
-
-/* For the details button specifically */
-.details-btn .btn-char {
-  font-weight: bold;
-  opacity: 0.8;
-}
-
-.details-btn.active .btn-char {
-  opacity: 1;
-}
 
 /* Adjust icon positioning */
 .wishlist-btn i,

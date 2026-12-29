@@ -1,5 +1,6 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { safeReadStorage, getSession, apiFetch } from './config/api';
 import Home from './pages/Home';
 import AboutUs from './pages/AboutUs';
 import Products from './pages/Products';
@@ -16,11 +17,44 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import AdminDashboard from './pages/AdminDashboard';
 import Profile from './pages/Profile';
+import UserOrders from './pages/UserOrders';
+import OrderDetails from './pages/OrderDetails';
+
+const AdminRoute = ({ children }) => {
+  const [access, setAccess] = useState('checking');
+
+  useEffect(() => {
+    if (!getSession().token) {
+      setAccess('denied');
+      return;
+    }
+
+    let active = true;
+    apiFetch('/me').then(async response => {
+      if (!response.ok) throw new Error('Access denied');
+      return response.json();
+    }).then(({ user }) => {
+      if (active) setAccess(user?.role === 'admin' ? 'allowed' : 'denied');
+    }).catch(() => {
+      if (active) setAccess('denied');
+    });
+    return () => { active = false; };
+  }, []);
+
+  if (access === 'checking') return <p>Checking admin access...</p>;
+  return access === 'allowed' ? children : <Navigate to="/" replace />;
+};
 
 function App() {
+  useEffect(() => {
+    const legacyOrder = safeReadStorage('lastOrder');
+    if (legacyOrder && ['cardNumber', 'cardExpiry', 'cardCvc'].some(field => Object.hasOwn(legacyOrder, field))) {
+      localStorage.removeItem('lastOrder');
+    }
+  }, []);
   const [cartItems, setCartItems] = useState(() => {
-    const storedCart = localStorage.getItem('cartItems');
-    return storedCart ? JSON.parse(storedCart) : [];
+    const storedCart = safeReadStorage('cartItems', []);
+    return Array.isArray(storedCart) ? storedCart.filter(item => typeof item?._id === 'string' && Number.isSafeInteger(item.quantity) && item.quantity > 0) : [];
   });
 
   // Save cart to localStorage whenever it changes
@@ -30,10 +64,10 @@ function App() {
 
   const addToCart = (product) => {
     setCartItems((prevItems) => {
-      const existingItem = prevItems.find((item) => item.id === product.id);
+      const existingItem = prevItems.find((item) => item._id === product._id);
       if (existingItem) {
         return prevItems.map((item) =>
-          item.id === product.id
+          item._id === product._id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
@@ -43,7 +77,7 @@ function App() {
   };
 
   const removeFromCart = (productId) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== productId));
+    setCartItems((prevItems) => prevItems.filter((item) => item._id !== productId));
   };
 
   const updateQuantity = (productId, newQuantity) => {
@@ -54,7 +88,7 @@ function App() {
 
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === productId ? { ...item, quantity: newQuantity } : item
+        item._id === productId ? { ...item, quantity: Math.min(newQuantity, item.stock ?? 100, 100) } : item
       )
     );
   };
@@ -70,13 +104,18 @@ function App() {
 
         <main className="main-content">
           <Routes>
-            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="/" element={<Home />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/orders" element={<UserOrders />} />
+            <Route path="/orders/:id" element={<OrderDetails />} />
+            <Route path="/login" element={<Navigate to="/" replace />} />
+            <Route path="/diabetes-care" element={<Navigate to="/categories/diabetes-care" replace />} />
+            <Route path="/categories/:category" element={<Products addToCart={addToCart} cartItems={cartItems} />} />
             <Route path="/about" element={<AboutUs />} />
             <Route
               path="/products"
-              element={<Products addToCart={addToCart} />}
+              element={<Products addToCart={addToCart} cartItems={cartItems} />}
             />
             <Route path="/doctors" element={<FindDoctors />} />
             <Route
@@ -104,6 +143,7 @@ function App() {
                 />
               }
             />
+            <Route path="*" element={<div style={{ padding: '3rem' }}><h1>Page not found</h1><a href="/">Return home</a></div>} />
           </Routes>
         </main>
 

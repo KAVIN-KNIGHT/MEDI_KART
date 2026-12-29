@@ -1,31 +1,26 @@
+import { safeReadStorage, apiFetch } from '../config/api';
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import { Link, useParams } from 'react-router-dom';
 import '../styles/products.css';
 
-const Products = () => {
+const Products = ({ cartItems, addToCart }) => {
+  const { category } = useParams();
   // State management
   const [products, setProducts] = useState([]);
-  const [cartItems, setCartItems] = useState(() => {
-    const storedCart = localStorage.getItem('cartItems');
-    return storedCart ? JSON.parse(storedCart) : [];
-  });
 
   const [wishlistItems, setWishlistItems] = useState(() => {
-    const storedWishlist = localStorage.getItem('wishlistItems');
-    return storedWishlist ? JSON.parse(storedWishlist) : [];
+    return safeReadStorage('wishlistItems', []);
   });
   
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState(category || 'all');
+  useEffect(() => setActiveCategory(category || 'all'), [category]);
   const [activePriceRange, setActivePriceRange] = useState('all');
   const [sortBy, setSortBy] = useState('default');
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [recentlyViewed, setRecentlyViewed] = useState(() => {
-    const storedViewed = localStorage.getItem('recentlyViewed');
-    return storedViewed ? JSON.parse(storedViewed) : [];
+    return safeReadStorage('recentlyViewed', []);
   });
   const [expandedProduct, setExpandedProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,7 +34,7 @@ const Products = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:3001/api/products');
+        const res = await apiFetch('/products');
         const data = await res.json();
         setProducts(data);
         setIsLoading(false);
@@ -53,9 +48,6 @@ const Products = () => {
   }, []);
   
   // Save to localStorage whenever these states change
-  useEffect(() => {
-    localStorage.setItem('cartItems', JSON.stringify(cartItems));
-  }, [cartItems]);
 
   useEffect(() => {
     localStorage.setItem('wishlistItems', JSON.stringify(wishlistItems));
@@ -80,7 +72,7 @@ const Products = () => {
   // Product actions
   const handleAddToCart = (product) => {
     if (!cartItems.some((item) => item._id === product._id)) {
-      setCartItems(prev => [...prev, {...product, quantity: 1}]);
+      addToCart(product);
       showToast(`${product.name} added to cart!`);
     } else {
       showToast(`${product.name} is already in your cart`);
@@ -120,12 +112,12 @@ const Products = () => {
         const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                              product.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                              product.tags?.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-        const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
+        const matchesCategory = activeCategory === 'all' || product.category?.toLowerCase().replace(/\s+/g, '-') === activeCategory.toLowerCase().replace(/\s+/g, '-');
         const matchesPrice =
           activePriceRange === 'all' ||
-          (activePriceRange === 'under10' && product.price < 10) ||
-          (activePriceRange === '10-20' && product.price >= 10 && product.price <= 20) ||
-          (activePriceRange === 'over20' && product.price > 20);
+          (activePriceRange === 'under100' && product.price < 100) ||
+          (activePriceRange === '100-500' && product.price >= 100 && product.price <= 500) ||
+          (activePriceRange === 'over500' && product.price > 500);
         
         return matchesSearch && matchesCategory && matchesPrice;
       })
@@ -157,7 +149,7 @@ const Products = () => {
   };
 
   // Animation function for adding to cart
-  const animateAddToCart = (event, productId) => {
+  const animateAddToCart = (event) => {
     // Create a clone of the button
     const button = event.currentTarget;
     const clone = button.cloneNode(true);
@@ -200,7 +192,7 @@ const Products = () => {
 
   // Get unique categories from products
   const getCategories = () => {
-    const categories = ['all', ...new Set(products.map(product => product.category))];
+    const categories = ['all', ...new Set(products.map(product => product.category?.toLowerCase().replace(/\s+/g, '-')))];
     return categories.filter(Boolean);
   };
 
@@ -297,7 +289,7 @@ const Products = () => {
               onClick={(e) => {
                 if (!isInCart) {
                   handleAddToCart(product);
-                  animateAddToCart(e, product._id);
+                  animateAddToCart(e);
                 }
               }}
               disabled={product.stock === 0}
@@ -312,7 +304,6 @@ const Products = () => {
                 onClick={() => toggleWishlist(product)}
                 aria-label={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
               >
-                <span className="btn-char">♥</span>
                 <i className={isInWishlist ? 'fas fa-heart' : 'far fa-heart'}></i>
               </button>
               
@@ -321,7 +312,6 @@ const Products = () => {
                 onClick={() => viewProductDetails(product)}
                 aria-label={isExpanded ? "Show less details" : "Show more details"}
               >
-                <span className="btn-char">{isExpanded ? '▲' : '▼'}</span>
                 <i className={`fas fa-chevron-${isExpanded ? 'up' : 'down'}`}></i>
               </button>
             </div>
@@ -335,7 +325,6 @@ const Products = () => {
 
   return (
     <>
-      <Header cartItemCount={cartItems.length} wishlistItemCount={wishlistItems.length} />
       
       {/* Toast notification */}
       <div className={`toast-notification ${showNotification ? 'show' : ''}`}>
@@ -389,9 +378,9 @@ const Products = () => {
                 <div className="filter-options">
                   {[
                     { label: 'All', value: 'all' },
-                    { label: 'Under ₹10', value: 'under10' },
-                    { label: '₹10-₹20', value: '10-20' },
-                    { label: 'Over ₹20', value: 'over20' },
+                    { label: 'Under ₹100', value: 'under100' },
+                    { label: '₹100-₹500', value: '100-500' },
+                    { label: 'Over ₹500', value: 'over500' },
                   ].map(({ label, value }) => (
                     <button
                       key={value}
@@ -418,9 +407,9 @@ const Products = () => {
                     {activePriceRange !== 'all' && (
                       <span className="filter-tag">
                         Price: {
-                          activePriceRange === 'under10' ? 'Under ₹10' :
-                          activePriceRange === '10-20' ? '₹10-₹20' :
-                          'Over ₹20'
+                          activePriceRange === 'under100' ? 'Under ₹100' :
+                          activePriceRange === '100-500' ? '₹100-₹500' :
+                          'Over ₹500'
                         }
                         <button onClick={() => setActivePriceRange('all')}>×</button>
                       </span>

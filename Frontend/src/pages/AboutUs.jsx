@@ -1,12 +1,9 @@
 import React from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import '../styles/aboutus.css';
 
 const AboutUs = () => {
   return (
     <>
-      <Header />
       <section className="about-section">
         <div className="about-container">
           <div className="about-text">
@@ -17,7 +14,7 @@ const AboutUs = () => {
             <p>Our mission is to provide <strong>affordable, high-quality healthcare products</strong> and make them accessible to everyone with ease.</p>
           </div>
           <div className="about-image">
-            <img src="/src/assets/images/aboutus.jpg" alt="About Us Image" />
+            <img src={new URL('../assets/images/aboutus.jpg', import.meta.url).href} alt="About Us Image" />
           </div>
         </div>
       </section>

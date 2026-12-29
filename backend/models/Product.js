@@ -1,16 +1,16 @@
 import mongoose from 'mongoose';
 
 const productSchema = new mongoose.Schema({
-  name: String,
+  name: { type: String, required: true, trim: true },
   category: String,
-  price: Number,
+  price: { type: Number, required: true, min: 0 },
   originalPrice: Number,
   image: String,
   badge: String,
   rating: Number,
   reviews: Number,
   description: String,
-  stock: Number,
+  stock: { type: Number, required: true, min: 0, validate: Number.isInteger },
   dosage: String,
   ingredients: [String],
   tags: [String],

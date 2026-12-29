@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import '../styles/return.css';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../config/contact';
 
 const ReturnPolicy = () => {
   const [activeSections, setActiveSections] = useState({});
@@ -55,7 +54,7 @@ const ReturnPolicy = () => {
           <div className={`content ${activeSections[3] ? 'show' : ''}`}>
             <p>Follow these steps to request a return:</p>
             <ul>
-              <li>Contact our customer support via email at <a href="mailto:support@medikart.com">support@medikart.com</a> or call <strong>1800-123-456</strong>.</li>
+              <li>Contact our customer support via email at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or call <strong>{CONTACT_PHONE}</strong>.</li>
               <li>Provide your order number, a brief description of the issue, and images of the product (if damaged or incorrect).</li>
               <li>Our team will verify your request and provide you with return instructions.</li>
               <li>After we receive the returned product, we will process your refund or replacement.</li>
@@ -68,8 +67,8 @@ const ReturnPolicy = () => {
           <div className={`content ${activeSections[4] ? 'show' : ''}`}>
             <p>If you have any concerns regarding your return or refund, please reach out to us:</p>
             <ul>
-              <li>Email: <a href="mailto:support@medikart.com">support@medikart.com</a></li>
-              <li>Phone: <strong>1800-123-456</strong> (Available Mon-Sat, 9 AM - 7 PM)</li>
+              <li>Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+              <li>Phone: <strong>{CONTACT_PHONE}</strong></li>
               <li>Live Chat: Available on our website during business hours</li>
             </ul>
           </div>

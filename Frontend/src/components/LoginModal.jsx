@@ -1,7 +1,7 @@
 // src/components/LoginModal.jsx
 import React from 'react';
 
-export default function LoginModal({ onClose, onSwitchToRegister, onLogin }) {
+export default function LoginModal({ onClose, onSwitchToRegister, onLogin, isLoading, error }) {
   return (
     <div className="modal active">
       <div className="modal-content">
@@ -16,7 +16,8 @@ export default function LoginModal({ onClose, onSwitchToRegister, onLogin }) {
             <label htmlFor="loginPassword">Password:</label>
             <input type="password" name="password" id="loginPassword" required />
           </div>
-          <button type="submit">Login</button>
+          {error && <p role="alert" className="error-msg">{error}</p>}
+          <button type="submit" disabled={isLoading}>{isLoading ? 'Logging in...' : 'Login'}</button>
           <p className="text">
             Don't have an account?{' '}
             <button type="button" className="link-btn" onClick={onSwitchToRegister}>

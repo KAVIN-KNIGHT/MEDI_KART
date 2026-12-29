@@ -83,9 +83,13 @@ body {
 
 .contact-image-section {
   flex: 1;
-  background: url('/src/assets/images/aboutus.jpg') no-repeat center center;
+  background: url('../assets/images/aboutus.jpg') no-repeat center center;
   background-size: cover;
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .contact-image-section { display: none; }
 }
 
 /* Modal Styles */

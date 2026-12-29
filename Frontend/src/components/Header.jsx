@@ -8,10 +8,11 @@ import { Avatar } from '@mui/material';
 import { Link } from 'react-router-dom';
 import logo from '../assets/images/logo (2).png';
 import '../styles/header.css';
-import LoginModal from './LoginModel';
-import RegisterModal from './RegisterModel';
+import LoginModal from './LoginModal';
+import RegisterModal from './RegisterModal';
+import { apiFetch, safeReadStorage } from '../config/api';
 
-export default function Header() {
+export default function Header({ cartItems = [] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -25,11 +26,28 @@ export default function Header() {
 
   // Separate useEffect hooks for better cleanup
   useEffect(() => {
-    const storedUser = localStorage.getItem('medikartUser');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-      setIsLoggedIn(true);
-    }
+    const storedUser = safeReadStorage('medikartUser');
+    const token = localStorage.getItem('medikartToken');
+    if (!storedUser || !token) return;
+
+    setUser(storedUser);
+    setIsLoggedIn(true);
+    let active = true;
+    apiFetch('/me').then(async response => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    }).then(({ user: currentUser }) => {
+      if (!active) return;
+      setUser(currentUser);
+      localStorage.setItem('medikartUser', JSON.stringify(currentUser));
+    }).catch(error => {
+      if (!active || error.message !== '401') return;
+      localStorage.removeItem('medikartUser');
+      localStorage.removeItem('medikartToken');
+      setUser(null);
+      setIsLoggedIn(false);
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -79,7 +97,7 @@ export default function Header() {
     const password = e.target.password.value;
 
     try {
-      const res = await fetch('http://localhost:3001/api/login', {
+      const res = await apiFetch('/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -91,6 +109,7 @@ export default function Header() {
       setUser(data.user || data);
       setIsLoggedIn(true);
       localStorage.setItem('medikartUser', JSON.stringify(data.user || data));
+      localStorage.setItem('medikartToken', data.token);
       closeModal();
 
       // Redirect if admin
@@ -115,7 +134,7 @@ export default function Header() {
     const password = e.target.password.value;
 
     try {
-      const res = await fetch('http://localhost:3001/api/signup', {
+      const res = await apiFetch('/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullname: name, email, phone, password }),
@@ -124,9 +143,12 @@ export default function Header() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Registration failed');
 
-      alert('Registration successful! You can now login.');
+      setUser(data.user);
+      setIsLoggedIn(true);
+      localStorage.setItem('medikartUser', JSON.stringify(data.user));
+      localStorage.setItem('medikartToken', data.token);
       closeModal();
-      openModal('login');
+      navigate('/');
     } catch (error) {
       setError(error.message);
     } finally {
@@ -136,6 +158,7 @@ export default function Header() {
 
   const handleLogout = () => {
     localStorage.removeItem('medikartUser');
+    localStorage.removeItem('medikartToken');
     setUser(null);
     setIsLoggedIn(false);
     setIsDropdownOpen(false);
@@ -175,7 +198,6 @@ export default function Header() {
             <li><Link to="/products" onClick={handleNavLinkClick}>Products</Link></li>
             <li><Link to="/doctors" onClick={handleNavLinkClick}>Find Doctors</Link></li>
             <li><Link to="/about" onClick={handleNavLinkClick}>About Us</Link></li>
-            <li><Link to="/health-records" onClick={handleNavLinkClick}>Health Records</Link></li>
             <li><Link to="/diabetes-care" onClick={handleNavLinkClick}>Diabetes Care</Link></li>
             
           </ul>
@@ -184,6 +206,7 @@ export default function Header() {
         <div className="login-cart">
           <Link to="/cart" className="cart-link" aria-label="Shopping cart">
             <span className="cart-icon">🛒</span>
+            {cartItems.length > 0 && <span className="cart-count">{cartItems.reduce((sum, item) => sum + item.quantity, 0)}</span>}
           </Link>
           
           {isLoggedIn ? (

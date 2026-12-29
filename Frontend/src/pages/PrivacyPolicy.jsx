@@ -1,12 +1,10 @@
 import React from 'react';
-import Header from '../components/Header'; 
-import Footer from '../components/Footer'; 
 import '../styles/privacypolicy.css'; 
+import { CONTACT_EMAIL } from '../config/contact';
 
 const PrivacyPolicy = () => {
   return (
     <>
-      <Header /> {/* Use the imported Header component */}
 
       <section className="policy-banner">
         <h1>Privacy Policy</h1>
@@ -44,7 +42,7 @@ const PrivacyPolicy = () => {
           <h3>6. Contact Us</h3>
           <p>
             For privacy-related concerns, contact us at{' '}
-            <a href="mailto:support@medikart.com">support@medikart.com</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
         </div>
       </section>

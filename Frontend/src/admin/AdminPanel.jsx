@@ -1,3 +1,4 @@
+import { apiFetch } from '../config/api';
 import { useState, useEffect } from 'react';
 import '../styles/adminpanel.css';
 import StatsCard from './StatsCard';
@@ -19,7 +20,7 @@ export default function AdminPanel() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/admin/users')
+    apiFetch('/admin/users')
       .then(res => res.json())
       .then(data => setUsers(data))
       .catch(err => console.error('Error:', err));

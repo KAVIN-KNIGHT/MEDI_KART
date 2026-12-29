@@ -1,3 +1,4 @@
+import { apiFetch } from '../config/api';
 // frontend/src/components/admin/AdminOrders.jsx
 import { useState, useEffect } from 'react';
 
@@ -5,7 +6,7 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-  fetch('http://localhost:3001/api/admin/orders') // ✅ Correct admin route
+  apiFetch('/admin/orders') // ✅ Correct admin route
     .then(res => res.json())
     .then(data => setOrders(data))
     .catch(err => console.error('Error fetching orders:', err));
@@ -17,8 +18,8 @@ export default function AdminOrders() {
       {orders.length === 0 ? (
         <p>No orders yet 🚫🛒</p>
       ) : (
-        orders.map((order, index) => (
-          <div key={index} className="order-card">
+        orders.map((order) => (
+          <div key={order._id} className="order-card">
             <p><strong>Name:</strong> {order.firstName} {order.lastName}</p>
             <p><strong>Total:</strong> ₹{order.total}</p>
             <p><strong>Date:</strong> {new Date(order.orderDate).toLocaleString()}</p>

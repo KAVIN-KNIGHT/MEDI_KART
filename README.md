@@ -1,305 +1,64 @@
-# 🏥 MediKart
+# MediKart
 
-### Full-Stack Medical E-Commerce Platform (MERN Stack)
+MediKart is a React and Express storefront backed by MongoDB. It supports product browsing, a cart, cash on delivery orders, customer order history, and an admin dashboard. Use Node.js 20.19 or newer.
 
-MediKart is a full-stack medical e-commerce marketplace built using the MERN stack. It provides a complete solution for buying medical products and accessing healthcare services online.
+## Setup
 
-The project consists of:
+Install dependencies in `backend/` and `Frontend/` with `npm install` in each directory. MongoDB must support transactions (a replica set or MongoDB Atlas) for checkout.
 
-- **Backend:** Node.js + Express REST API
-- **Frontend:** Vite + React Single Page Application
-- **Database:** MongoDB with Mongoose
-- **Admin Panel:** Product, user, and order management
-
----
-
-## 🚀 Features
-
-### 🔹 Backend API
-- User authentication and authorization
-- Product management
-- Order processing
-- Admin operations
-- Secure JWT-based authentication
-
-### 🔹 Frontend Application
-- Medical product marketplace
-- Shopping cart functionality
-- Checkout process
-- User profile management
-- Responsive UI
-- Admin dashboard
-
-### 🔹 Database
-MongoDB collections/models for:
-
-- Users
-- Products
-- Orders
-
-### 🔹 Utilities
-- Product seeding script
-- Admin role update script
-
----
-
-## 🛠 Tech Stack
-
-| Category | Technology |
-|-----------|------------|
-| Frontend | React, Vite |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT |
-| Package Manager | npm |
-
----
-
-## 📂 Repository Structure
-
-```text
-MediKart/
-│
-├── backend/
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
-│   ├── scripts/
-│   │   ├── seedProducts.js
-│   │   └── updateAdminRole.js
-│   └── server.js
-│
-├── diabol/
-│   ├── src/
-│   ├── public/
-│   ├── vite.config.js
-│   └── package.json
-│
-├── package.json
-└── README.md
-```
-
----
-
-# ⚙️ Backend Setup
-
-## 1️⃣ Create Environment Variables
-
-Create a `.env` file inside the `backend` folder.
+Create `backend/.env`:
 
 ```env
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-PORT=5000
+MONGO_URI=mongodb://localhost:27017/medikart?replicaSet=rs0
+JWT_SECRET=replace-with-a-long-random-secret
 CLIENT_URL=http://localhost:5173
+PORT=5000
 ```
 
----
-
-## 2️⃣ Install Dependencies
-
-```bash
-cd backend
-npm install
-```
-
----
-
-## 3️⃣ Start Development Server
-
-```bash
-npm run dev
-```
-
-or
-
-```bash
-node server.js
-```
-
----
-
-## 4️⃣ Seed Demo Products (Optional)
-
-```bash
-node scripts/seedProducts.js
-```
-
----
-
-## 5️⃣ Update Admin Role (Optional)
-
-```bash
-node scripts/updateAdminRole.js --email=admin@example.com
-```
-
----
-
-# 🎨 Frontend Setup
-
-## 1️⃣ Navigate to Frontend
-
-```bash
-cd Frontend
-```
-
----
-
-## 2️⃣ Install Dependencies
-
-```bash
-npm install
-```
-
----
-
-## 3️⃣ Start Development Server
-
-```bash
-npm run dev
-```
-
-Open the URL shown in the terminal.
-
----
-
-## 4️⃣ Production Build
-
-Build the application:
-
-```bash
-npm run build
-```
-
-Preview locally:
-
-```bash
-npm run preview
-```
-
----
-
-# 🔐 Environment Variables
-
-## Backend
-
-```env
-MONGO_URI=
-JWT_SECRET=
-PORT=
-CLIENT_URL=
-```
-
-## Frontend
+Create `Frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
----
+Run `npm run dev` in both `backend/` and `Frontend/`. From the repository root, `npm run dev:backend` and `npm run dev:frontend` are equivalent.
 
-# 📜 Available Commands
+Checkout currently uses **cash on delivery**. The application does not accept or retain payment card details.
 
-## Backend
+## Admin setup
 
-```bash
-npm install
-npm run dev
-node server.js
-node scripts/seedProducts.js
-node scripts/updateAdminRole.js
-```
-
-## Frontend
+To create a separate admin account, run this from `backend/` in a trusted server environment while MongoDB is available:
 
 ```bash
-npm install
-npm run dev
-npm run build
-npm run preview
+node scripts/createAdmin.js --email=new-admin@example.com --name="Admin Name" --phone=1234567890
 ```
 
----
-
-# 🚀 Deployment
-
-### Frontend
+The command prints a randomly generated password once. Save it securely, then sign in with that email and password. To grant admin access to an existing account instead, run:
 
 ```bash
-cd diabol
-npm run build
+node scripts/updateAdminRole.js --email=admin@example.com
 ```
 
-Deploy the generated `dist` folder using:
+There is no automatic admin promotion at startup.
 
-- Vercel
-- Netlify
-- AWS S3
-- Any static hosting provider
+## Existing databases
 
----
-
-### Backend
-
-Deploy the Express API using:
-
-- Render
-- Railway
-- VPS
-- Docker
-- PM2
-
-Ensure production environment variables are configured:
-
-```env
-MONGO_URI=
-JWT_SECRET=
-CLIENT_URL=
-```
-
----
-
-# 🧪 Testing & Linting
-
-Run available tests and linting tools if configured:
+Before deploying these changes against an existing database, back it up and run the one-time migration from `backend/`:
 
 ```bash
-npm test
-npm run lint
+node scripts/migrateLegacyData.js
 ```
 
----
+It hashes legacy plaintext passwords, removes previously stored card fields, converts numeric order totals, and links old orders to users when their email uniquely matches. Orders without a unique matching account cannot be linked automatically. The migration cannot remove sensitive data from backups; handle those through your backup retention process.
 
-# 🤝 Contributing
+An existing account with a plaintext password is also upgraded to bcrypt automatically after its first successful login. The full migration is still needed to clean legacy order data.
 
-1. Fork the repository
-2. Create a feature branch
+## Optional contact form
 
-```bash
-git checkout -b feature-name
-```
+To enable email delivery from the contact form, also set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_TO` in `backend/.env`. Without these settings, the form reports that delivery is unavailable.
 
-3. Commit your changes
+## Validation
 
-```bash
-git commit -m "Add new feature"
-```
+Run `npm test` from the repository root to execute the backend access test, frontend ESLint, and the production build. To seed demo products, run `node scripts/seedProducts.js` from `backend/`.
 
-4. Push to GitHub
-
-```bash
-git push origin feature-name
-```
-
-5. Open a Pull Request
-
----
-
-
-## 👨‍💻 Author
-
-**R. Kavin**
-
-Final-Year Student | Full-Stack Developer | AI Enthusiast
-
-⭐ If you found this project useful, consider giving it a star on GitHub!
+The Vite build uses a root base path and `Frontend/vercel.json` rewrites client routes to the app entry point. For another host, configure an equivalent SPA fallback and set `VITE_API_URL` to the deployed API URL. Add the deployed frontend origin to `CLIENT_URL` (comma separated origins are supported).
